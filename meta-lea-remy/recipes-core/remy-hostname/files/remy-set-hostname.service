@@ -8,7 +8,7 @@ ConditionPathExists=/sys/class/net/eth0/address
 
 [Service]
 Type=oneshot
-ExecStart=/usr/libexec/trevally-set-hostname.sh
+ExecStart=/usr/libexec/remy-set-hostname.sh
 RemainAfterExit=yes
 
 [Install]
