@@ -115,7 +115,7 @@ DSP:
 
 DSP-fast:
 	@echo building $@
-	( cd ${REMY_DIR}/dspCode && rm -rf /tmp/remy-dsp-workspace && /opt/analog/cces/2.10.1/Eclipse/cces -application com.analog.crosscore.headlesstools -noSplash -data /tmp/remy-dsp-workspace -project RemyDsp -build Release-Linux)
+	( cd ${REMY_DIR}/dspCode && /opt/analog/cces/2.10.1/Eclipse/cces -application com.analog.crosscore.headlesstools -noSplash -data /tmp/remy-dsp-workspace -project RemyDsp -build Release-Linux)
 	@cp --update ${REMY_DIR}/dspCode/RemyDsp/Release-Linux/RemyDsp.ldr ${YOCTO_DIR}/meta-lea-remy/recipes-core/application-server-service/files
 
 image-quick: dtb
