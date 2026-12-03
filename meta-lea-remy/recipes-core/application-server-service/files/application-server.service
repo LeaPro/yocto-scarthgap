@@ -1,9 +1,12 @@
 [Unit]
 Description=Remy application server
-After=basic.target
+Wants=network-online.target systemd-udev-trigger.service
+After=local-fs.target network-online.target systemd-udev-trigger.service
+RequiresMountsFor=/mnt/data
 
 [Service]
 Type=simple
+ExecStartPre=/bin/udevadm settle --timeout=30
 ExecStartPre=/usr/sbin/fpgaTool --update fpga.zip
 ExecStartPre=/usr/sbin/dspTool --reset --dsp=0 --boot=RemyDsp.ldr
 ExecStartPre=/usr/sbin/dspTool --dsp=1 --boot=RemyDsp.ldr
@@ -11,6 +14,7 @@ ExecStartPre=/usr/sbin/dspTool --dsp=2 --boot=RemyDsp.ldr
 ExecStartPre=/usr/sbin/dspTool --dsp=3 --boot=RemyDsp.ldr
 ExecStart=/usr/sbin/application-server
 WorkingDirectory=/usr/sbin
+TimeoutStartSec=60s
 Restart=on-failure
 RestartSec=5s
 #StandardOutput=tty
