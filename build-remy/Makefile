@@ -111,11 +111,13 @@ DSP:
 	@echo building $@
 	# note:  on linux cces returns bogus exit code 4 when the build succeeds but 'Failed to regenerate sources' due to a hard-coded check for the Windows-specific file, SourceGen.exe
 	( cd ${REMY_DIR}/dspCode && rm -rf RemyDsp/Release-Linux && rm -rf /tmp/remy-dsp-workspace && /opt/analog/cces/2.10.1/Eclipse/cces -application com.analog.crosscore.headlesstools -noSplash -data /tmp/remy-dsp-workspace -project RemyDsp -regensrc -cleanBuild Release-Linux || [ $$? -eq 4 ] )
+	( cd ${REMY_DIR}/dspCode/RemyDsp && xsltproc --novalid linker_map_ss1.xsl Release-Linux/RemyDsp.map.xml > Release-Linux/RemyDsp.map.html && echo '<link rel="stylesheet" href="../dark.css">' >> Release-Linux/RemyDsp.map.html )
 	@cp --update ${REMY_DIR}/dspCode/RemyDsp/Release-Linux/RemyDsp.ldr ${YOCTO_DIR}/meta-lea-remy/recipes-core/application-server-service/files
 
 DSP-fast:
 	@echo building $@
-	( cd ${REMY_DIR}/dspCode && /opt/analog/cces/2.10.1/Eclipse/cces -application com.analog.crosscore.headlesstools -noSplash -data /tmp/remy-dsp-workspace -project RemyDsp -build Release-Linux)
+	( cd ${REMY_DIR}/dspCode && /opt/analog/cces/2.10.1/Eclipse/cces -application com.analog.crosscore.headlesstools -noSplash -data /tmp/remy-dsp-workspace -project RemyDsp -build Release-Linux )
+	( cd ${REMY_DIR}/dspCode/RemyDsp && xsltproc --novalid linker_map_ss1.xsl Release-Linux/RemyDsp.map.xml > Release-Linux/RemyDsp.map.html && echo '<link rel="stylesheet" href="../dark.css">' >> Release-Linux/RemyDsp.map.html )
 	@cp --update ${REMY_DIR}/dspCode/RemyDsp/Release-Linux/RemyDsp.ldr ${YOCTO_DIR}/meta-lea-remy/recipes-core/application-server-service/files
 
 image-quick: dtb
