@@ -101,6 +101,7 @@ meta-lea-supershark/recipes-core/application-server-service/files/SuperDARC.ldr
 
 docker/license.dat
 docker/*.tar
+docker/quartus-offline/components/*.tar
 
 build-*/workspace/
 build-*/downloads/

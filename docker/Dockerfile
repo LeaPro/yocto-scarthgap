@@ -5,6 +5,22 @@
 # run with a variation of the following command (note mac-address for ADI CCES license and yocto downloads/sstate-cache symlink mapping)
 # docker run --rm --mac-address="a4:4c:c8:29:84:c4" -it -v $HOME:$HOME -v /media/wap/HDD/yocto-scarthgap-shared/downloads:/media/wap/HDD/yocto-scarthgap-shared/downloads -v /media/wap/HDD/yocto-scarthgap-shared/sstate-cache:/media/wap/HDD/yocto-scarthgap-shared/sstate-cache lea-yocto-scarthgap
 
+FROM ubuntu:22.04 AS quartus-install
+
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+
+COPY quartus-offline/ /tmp/quartus-offline/
+RUN mkdir -p /opt/intelFPGA_lite && \
+    bash /tmp/quartus-offline/setup.sh \
+        --mode unattended \
+        --unattendedmodeui none \
+        --accept_eula 1 \
+        --installdir /opt/intelFPGA_lite/25.1std \
+        --disable-components quartus_help,arria_lite,cyclone,cyclone10lp,cyclonev,max,quartus_update,riscfree,questa_fse,questa_fe && \
+    test -x /opt/intelFPGA_lite/25.1std/quartus/bin/quartus_sh && \
+    rm -rf /tmp/quartus-offline
+
 FROM ubuntu:22.04
 
 user root
@@ -20,7 +36,8 @@ RUN apt-get update && apt-get install -y --allow-downgrades gawk wget git-core d
     liblz4-tool libssl-dev bc lzop libgnutls28-dev efitools git-lfs \
     libglib2.0-0 libxext6 libxtst6 \
     libxft2 libxrender1 libxi6 libsm6 libice6 libfontconfig1 libfreetype6 libdbus-1-3 libnss3 \
-    gdb xxd tmux libncurses-dev xvfb xauth bison flex swig xsltproc
+    gdb xxd tmux libncurses-dev xvfb xauth bison flex swig xsltproc && \
+    rm -rf /var/lib/apt/lists/*
 
 # inside the container,record the list of installed packages and their versions for reference
 # dpkg-query -W -f='${Package}\t${Version}\n' | sort > package-manifest.txt
@@ -36,10 +53,7 @@ RUN git config --system http.version HTTP/1.1 && git config --system http.lowSpe
 # then continue with BitBake fetch/build as usual.
 
 
-RUN pip3 install numpy
-RUN pip3 install websockets
-RUN pip3 install pyelftools
-RUN pip3 install cryptography
+RUN pip3 install --no-cache-dir numpy websockets pyelftools cryptography
 RUN python3 -c "import yaml, jsonschema"
 
 RUN locale-gen en_US.UTF-8 && \
@@ -48,25 +62,12 @@ ENV LANG en_US.UTF-8
 ENV LC_ALL en_US.UTF-8
 
 
-# Install Quartus Prime Lite 25.1 in a fixed location so the toolchain is
-# available directly inside the image.
-COPY qinst-lite-linux-25.1std-1129.run /opt/
-RUN mkdir -p /tmp/quartus-downloads /tmp/quartus-installer /opt/intelFPGA_lite && \
-    chmod +x /opt/qinst-lite-linux-25.1std-1129.run && \
-    /opt/qinst-lite-linux-25.1std-1129.run --nox11 --accept --noexec --target /tmp/quartus-installer && \
-    xvfb-run -a /tmp/quartus-installer/qinst.sh --cli \
-        --download-dir /tmp/quartus-downloads \
-        --install-dir /opt/intelFPGA_lite/25.1std \
-        --accept-eula \
-        --auto-install \
-        --bypass \
-        --delete-downloads \
-        --components quartus,max10 && \
-    rm -rf /tmp/quartus-downloads /tmp/quartus-installer /opt/qinst-lite-linux-25.1std-1129.run
+# Install Quartus Prime Lite 25.1 (offline bundle, minimal components)
+COPY --from=quartus-install /opt/intelFPGA_lite/25.1std /opt/intelFPGA_lite/25.1std
 
 ENV QUARTUS_ROOTDIR=/opt/intelFPGA_lite/25.1std/quartus
 ENV QSYS_ROOTDIR=/opt/intelFPGA_lite/25.1std/quartus/sopc_builder/bin
-ENV QUARTUS_PATH="/opt/intelFPGA_lite/25.1std/quartus/bin:/opt/intelFPGA_lite/25.1std/quartus/sopc_builder/bin:/opt/intelFPGA_lite/25.1std/questa_fse/linux_x86_64:$PATH"
+ENV QUARTUS_PATH="/opt/intelFPGA_lite/25.1std/quartus/bin:/opt/intelFPGA_lite/25.1std/quartus/sopc_builder/bin:$PATH"
 
 # recent versions of arm-none-eabi-gcc must be installed manually (thanks a lot, ARM!)
 COPY arm-gnu-toolchain-12.2.rel1-x86_64-arm-none-eabi.tar.xz /opt
@@ -79,7 +80,8 @@ ENV PATH="/opt/arm-gnu-toolchain-12.2.rel1-x86_64-arm-none-eabi/bin:$PATH"
 # license file required at ~/.analog/cces/license.dat
 RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y \
     libc6:i386 libncurses5:i386 libstdc++6:i386 libgtk2.0-0:i386 libxtst6:i386 \
-    gtk2-engines-murrine:i386 libcanberra-gtk-module:i386 gtk2-engines:i386
+    gtk2-engines-murrine:i386 libcanberra-gtk-module:i386 gtk2-engines:i386 && \
+    rm -rf /var/lib/apt/lists/*
 COPY adi-CrossCoreEmbeddedStudio-linux-x86-2.10.1.deb /opt
 COPY com.analog.crosscore.incubation.blackfin_sharc_linux.stage_2.10.1.202202091957.jar /opt
 # wap@boyd:$ debconf-show adi-cces-2.10.1
