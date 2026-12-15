@@ -123,10 +123,3 @@
 	symlink = "play/mikrobus/uart";
 };
 
-&main_uart6 {
-	symlink = "play/cc1352/uart";
-
-	mcu {
-		status = "okay";
-	};
-};

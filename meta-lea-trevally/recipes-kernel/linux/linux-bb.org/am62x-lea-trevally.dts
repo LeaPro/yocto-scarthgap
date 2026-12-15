@@ -335,6 +335,13 @@
 		>;
 	};
 
+	main_uart6_pins_default: main-uart6-default-pins {
+		pinctrl-single,pins = <
+			AM62X_IOPAD(0x009c, PIN_INPUT, 3) /* (V25) GPMC0_WAIT1.UART6_RXD */
+			AM62X_IOPAD(0x00a0, PIN_OUTPUT, 3) /* (K25) GPMC0_WPn.UART6_TXD */
+		>;
+	};
+
 	mcasp0_audio_pins_default: mcasp0-audio-default-pins {
 		pinctrl-single,pins = <
 			AM62X_IOPAD(0x01a4, PIN_INPUT, 0) /* (B20) MCASP0_ACLKX (from Ultimo) */
@@ -773,6 +780,13 @@
 &main_uart5 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&mikrobus_uart_pins_default>;
+	status = "okay";
+};
+
+/* Dante Ultimo UART B */
+&main_uart6 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&main_uart6_pins_default>;
 	status = "okay";
 };
 
