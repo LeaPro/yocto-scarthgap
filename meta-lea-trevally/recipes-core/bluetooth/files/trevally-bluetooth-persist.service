@@ -3,6 +3,9 @@ Description=Prepare persistent Bluetooth bond store
 Before=bluetooth.service
 After=local-fs.target
 Wants=local-fs.target
+# /mnt/data is nofail, so local-fs.target doesn't wait for it: wait for its fsck + mount here rather than racing them
+After=mnt-data.mount
+Wants=mnt-data.mount
 ConditionPathExists=/dev/disk/by-label/data
 
 [Service]
