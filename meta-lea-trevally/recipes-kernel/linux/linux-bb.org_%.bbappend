@@ -9,10 +9,11 @@ SRC_URI:append:lea-trevally = " \
 	file://disable-audit.cfg \
 	file://trevally-display.cfg \
 	file://trevally-maya-bt.cfg \
+	file://trevally-streamsdk.cfg \
 	"
 # file://0001-mfd-tps65219-restart-handler-high-priority.patch
 
-KERNEL_CONFIG_FRAGMENTS:append:lea-trevally = " ${WORKDIR}/trevally-display.cfg ${WORKDIR}/trevally-maya-bt.cfg"
+KERNEL_CONFIG_FRAGMENTS:append:lea-trevally = " ${WORKDIR}/trevally-display.cfg ${WORKDIR}/trevally-maya-bt.cfg ${WORKDIR}/trevally-streamsdk.cfg"
 
 COMPATIBLE_MACHINE:lea-trevally = "lea-trevally"
 
