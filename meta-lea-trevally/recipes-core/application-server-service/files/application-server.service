@@ -1,6 +1,8 @@
 [Unit]
 Description=Trevally application server
 After=basic.target
+# The KVS (settings) lives on the data partition: start only once it has been fsck'd and mounted
+RequiresMountsFor=/mnt/data
 
 [Service]
 Type=simple
