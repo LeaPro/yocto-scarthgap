@@ -34,6 +34,9 @@ IMAGE_INSTALL:append:lea-trevally = " \
     nxp-bt-config \
 "
 
+# avahi's Bonjour (DNS-SD) compatibility library, used by StreamSDK Lite (see recipes-connectivity/avahi).
+IMAGE_INSTALL:append:lea-trevally = " libavahi-compat-libdnssd"
+
 # IANA time zone database (used by the application-server DateTime leaf, e.g. America/Indiana/Indianapolis).
 IMAGE_INSTALL:append:lea-trevally = " tzdata"
 
